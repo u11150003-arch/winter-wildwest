@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#7b9cb0" id="themeColorMeta">
   <title>WINTER WILDWEST</title>
 
@@ -19,26 +21,35 @@
     * { 
       box-sizing: border-box; 
       -webkit-tap-highlight-color: transparent; 
+      -webkit-user-select: none;
       user-select: none;
     }
 
     :root {
       /* 低飽和度淡金色星形游標 */
       --soft-star-cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,1.5 15.3,8.8 23.2,9.6 17.2,14.8 19,22.6 12,18.5 5,22.6 6.8,14.8 0.8,9.6 8.7,8.8' fill='%23ecd674' stroke='%238a7131' stroke-width='1.5'/></svg>") 5 5, pointer;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --taskbar-h: calc(38px + var(--safe-bottom));
+      --app-height: 100vh;
     }
 
     html, body {
-      margin: 0; padding: 0;
-      width: 100vw; height: 100vh;
+      margin: 0; 
+      padding: 0;
+      width: 100%; 
+      height: 100%;
+      height: var(--app-height);
       overflow: hidden;
+      position: fixed;
+      inset: 0;
       background: #7b9cb0;
       /* 韓文與中英通用經典點陣字體 */
       font-family: "GulimChe", "DotumChe", "Pixelated MS Sans Serif", "Microsoft Sans Serif", monospace, sans-serif !important;
       cursor: default;
+      -webkit-transition: background 0.25s ease;
       transition: background 0.25s ease;
     }
 
@@ -57,7 +68,7 @@
     /* 頂部管理列 */
     .top-bar-wrapper {
       position: absolute;
-      top: max(6px, env(safe-area-inset-top, 6px));
+      top: max(6px, var(--safe-top));
       left: max(6px, var(--safe-left));
       right: max(6px, var(--safe-right));
       z-index: 100;
@@ -68,6 +79,7 @@
       pointer-events: none;
     }
     body.admin-mode .top-bar-wrapper {
+      display: -webkit-flex !important;
       display: flex !important;
       background: #c0c0c0;
       border: 2px outset #fff;
@@ -77,28 +89,46 @@
     }
 
     .top-actions-viewport {
-      display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; pointer-events: auto;
+      display: -webkit-flex;
+      display: flex; 
+      gap: 4px; 
+      overflow-x: auto; 
+      white-space: nowrap; 
+      pointer-events: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .top-actions-viewport button, .top-actions-viewport span {
-      flex-shrink: 0; font-size: 11px; padding: 2px 6px; cursor: pointer; height: 25px;
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0; 
+      font-size: 11px; 
+      padding: 2px 6px; 
+      cursor: pointer; 
+      height: 25px;
     }
 
     .admin-only { display: none !important; }
-    body.admin-mode .admin-only { display: inline-flex !important; }
+    body.admin-mode .admin-only { 
+      display: -webkit-inline-flex !important; 
+      display: inline-flex !important; 
+    }
 
     /* 主舞台區 */
     .app-container {
       position: absolute;
       top: 0; left: 0; right: 0;
       bottom: var(--taskbar-h);
-      display: flex; flex-direction: column;
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-flex-direction: column;
+      flex-direction: column;
       overflow: hidden;
       background: transparent;
     }
 
     .ranch-header {
       position: absolute;
-      top: 38px; left: 0; right: 0;
+      top: calc(38px + var(--safe-top)); 
+      left: 0; right: 0;
       text-align: center;
       z-index: 10;
       pointer-events: none;
@@ -130,10 +160,15 @@
     .floor-prompt-text {
       position: absolute;
       left: 50%;
+      -webkit-transform: translateX(-50%);
       transform: translateX(-50%);
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-direction: column;
       flex-direction: column;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
       text-align: center;
       gap: 4px;
@@ -147,6 +182,7 @@
       white-space: nowrap;
       pointer-events: none;
       z-index: 15;
+      -webkit-animation: retroBlink 1.4s infinite ease-in-out;
       animation: retroBlink 1.4s infinite ease-in-out;
     }
     @media (max-width: 768px) {
@@ -156,24 +192,32 @@
         gap: 3px;
       }
     }
+    @-webkit-keyframes retroBlink {
+      0%, 100% { opacity: 1; -webkit-transform: translateX(-50%) scale(1); transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.35; -webkit-transform: translateX(-50%) scale(0.98); transform: translateX(-50%) scale(0.98); }
+    }
     @keyframes retroBlink {
       0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
       50% { opacity: 0.35; transform: translateX(-50%) scale(0.98); }
     }
 
     .ranch-canvas-wrap {
-      flex: 1; width: 100%; height: 100%;
+      -webkit-flex: 1;
+      flex: 1; 
+      width: 100%; 
+      height: 100%;
       position: relative;
     }
     #ranchCanvas {
       width: 100%; height: 100%; display: block;
     }
 
-    /* 視訊分割容器 */
+    /* 視訊分割容器：方案 A 滿版自適應（iMac 寬螢幕左右並排，手機上下並排） */
     .video-chat-container {
       position: absolute;
-      top: max(6px, env(safe-area-inset-top, 6px));
-      left: 6px; right: 6px;
+      top: max(6px, var(--safe-top));
+      left: max(6px, var(--safe-left)); 
+      right: max(6px, var(--safe-right));
       bottom: 42px;
       background: #000000 !important;
       z-index: 25;
@@ -182,9 +226,11 @@
       box-sizing: border-box;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      -webkit-transition: opacity 0.2s ease;
       transition: opacity 0.2s ease;
     }
     .video-chat-container.active {
@@ -194,7 +240,7 @@
     }
     @media (max-width: 768px) {
       .video-chat-container {
-        top: max(4px, env(safe-area-inset-top, 4px));
+        top: max(4px, var(--safe-top));
         bottom: 38px;
         grid-template-columns: 1fr;
         grid-template-rows: 1fr 1fr;
@@ -206,10 +252,15 @@
       position: relative;
       background: #8c705f;
       border: 2px outset #c7b299;
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-direction: column;
       flex-direction: column;
       overflow: hidden;
+      min-width: 0;
       min-height: 0;
+      width: 100%;
+      height: 100%;
       box-shadow: 2px 2px 8px rgba(0,0,0,0.6);
     }
     .video-win-header {
@@ -218,17 +269,31 @@
       font-size: 11px;
       font-weight: bold;
       padding: 3px 6px;
+      display: -webkit-flex;
       display: flex;
+      -webkit-justify-content: space-between;
       justify-content: space-between;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-flex-shrink: 0;
       flex-shrink: 0;
       letter-spacing: 0.5px;
     }
     .video-win-body {
       position: relative;
-      flex: 1; width: 100%; height: 100%;
+      -webkit-flex: 1;
+      flex: 1; 
+      width: auto; 
+      height: auto;
+      min-width: 0;
+      min-height: 0;
       background: #000;
-      display: flex; align-items: center; justify-content: center;
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      -webkit-justify-content: center;
+      justify-content: center;
       overflow: hidden;
       border: 2px inset #503d32;
       margin: 2px;
@@ -238,32 +303,41 @@
       position: relative;
       width: 100%;
       height: 100%;
+      display: -webkit-flex;
       display: flex;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
       overflow: hidden;
       background: #000;
     }
     .video-element-wrapper {
       position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      display: -webkit-flex;
       display: flex;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
+      -webkit-transform-origin: center center;
       transform-origin: center center;
     }
     
-    /* 保持初始置中畫面：比例正常、臉部完整 */
+    /* 方案 A：滿版自適應影片樣式（由 JS 動態依據容器寬高比精確計算覆蓋尺寸，消除左右或上下黑邊） */
     .video-element-wrapper iframe {
-      position: absolute;
-      width: 136% !important;
-      height: 136% !important;
+      position: absolute !important;
       top: 50% !important;
       left: 50% !important;
+      -webkit-transform: translate(-50%, -50%) !important;
       transform: translate(-50%, -50%) !important;
       border: none !important;
       display: none;
+      max-width: none !important;
+      max-height: none !important;
     }
     .video-element-wrapper iframe.active-video {
       display: block !important;
@@ -271,7 +345,8 @@
     .video-element-wrapper video {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center 20%;
       border: none;
     }
 
@@ -281,14 +356,18 @@
       top: 0; left: 0; width: 100%; height: 100%;
       z-index: 60;
       background: #000000;
+      display: -webkit-flex;
       display: flex;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
       color: #ffe9c2;
       font-size: 13px !important;
       font-weight: bold;
       letter-spacing: 2px;
       pointer-events: auto;
+      -webkit-transition: opacity 0.4s ease;
       transition: opacity 0.4s ease;
       opacity: 0;
       visibility: hidden;
@@ -304,14 +383,19 @@
       top: 0; left: 0; width: 100%; height: 100%;
       z-index: 55;
       background: #0a0a0a;
+      display: -webkit-flex;
       display: flex;
+      -webkit-flex-direction: column;
       flex-direction: column;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
       gap: 12px;
       color: #ffe9c2;
       opacity: 0;
       visibility: hidden;
+      -webkit-transition: opacity 0.3s ease;
       transition: opacity 0.3s ease;
       cursor: pointer;
     }
@@ -324,7 +408,9 @@
       font-weight: bold;
       letter-spacing: 1.5px;
       color: #ffb8b8;
+      display: -webkit-flex;
       display: flex;
+      -webkit-align-items: center;
       align-items: center;
       gap: 6px;
     }
@@ -349,7 +435,14 @@
       cursor: default;
     }
 
-    .mirror-cam { transform: scaleX(-1); width: 100%; height: 100%; object-fit: cover; }
+    .mirror-cam { 
+      -webkit-transform: scaleX(-1);
+      transform: scaleX(-1); 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      object-position: center 20%;
+    }
     .cam-hint {
       position: absolute; font-size: 11px; color: #aaa; text-align: center; padding: 8px;
     }
@@ -359,8 +452,11 @@
       position: absolute;
       bottom: 6px; left: 0; right: 0;
       height: 32px;
+      display: -webkit-flex;
       display: flex;
+      -webkit-align-items: center;
       align-items: center;
+      -webkit-justify-content: center;
       justify-content: center;
       gap: 8px;
       padding: 0 10px;
@@ -371,6 +467,7 @@
     .barn-chip {
       pointer-events: auto;
       background: rgba(84, 46, 21, 0.85) !important;
+      -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       border: 1.5px solid #d4a373 !important;
       color: #fff3b0 !important;
@@ -378,10 +475,13 @@
       padding: 3px 12px !important;
       font-size: 11px !important;
       font-weight: bold;
+      display: -webkit-inline-flex;
       display: inline-flex;
+      -webkit-align-items: center;
       align-items: center;
       gap: 6px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      -webkit-transition: all 0.2s ease;
       transition: all 0.2s ease;
       white-space: nowrap;
       font-family: "Pixelated MS Sans Serif", "Courier New", monospace, sans-serif !important;
@@ -404,19 +504,26 @@
       height: 14px;
       display: inline-block;
       vertical-align: middle;
+      -webkit-flex-shrink: 0;
       flex-shrink: 0;
     }
 
     /* 彈窗樣式 */
     .modal-win {
       display: none; position: fixed; top: 50%; left: 50%;
+      -webkit-transform: translate(-50%, -50%);
       transform: translate(-50%, -50%);
-      width: 350px; max-height: 85vh; overflow-y: auto; z-index: 9999;
+      width: 350px; max-width: 92vw; max-height: 85vh; overflow-y: auto; z-index: 9999;
       box-shadow: 3px 3px 14px rgba(0,0,0,0.75);
       background: #c0c0c0; border: 2px outset #fff;
     }
     .slider-row {
-      display: flex; align-items: center; justify-content: space-between;
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
       margin-bottom: 7px; font-size: 11px;
     }
     .slider-row input[type="range"] { width: 130px; }
@@ -427,15 +534,39 @@
       position: fixed; bottom: 0; left: 0; right: 0;
       height: var(--taskbar-h); min-height: 38px;
       background: #c0c0c0; border-top: 2px solid #fff;
-      display: flex; align-items: flex-start; justify-content: space-between;
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: flex-start;
+      align-items: flex-start; 
+      -webkit-justify-content: space-between;
+      justify-content: space-between;
       padding-top: 4px;
       padding-left: max(8px, var(--safe-left));
       padding-right: max(14px, var(--safe-right));
       padding-bottom: max(6px, var(--safe-bottom));
       z-index: 2500;
     }
-    .taskbar-left { display: flex; align-items: center; gap: 4px; overflow-x: auto; flex: 1; }
-    .taskbar-right { font-size: 11px; display: flex; align-items: center; padding-left: 8px; flex-shrink: 0; height: 26px; }
+    .taskbar-left { 
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      gap: 4px; 
+      overflow-x: auto; 
+      -webkit-flex: 1;
+      flex: 1; 
+    }
+    .taskbar-right { 
+      font-size: 11px; 
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      padding-left: 8px; 
+      -webkit-flex-shrink: 0;
+      flex-shrink: 0; 
+      height: 26px; 
+    }
     .taskbar-right a { color: #000; text-decoration: none; font-weight: bold; border-bottom: 1px dotted #555; }
 
     /* 開始選單 */
@@ -448,21 +579,38 @@
       background: linear-gradient(180deg, #5c4033, #8b6b55);
       color: #fff; font-weight: bold; padding: 8px 10px; font-size: 13px; margin-bottom: 4px;
       letter-spacing: 1px;
-      display: flex; align-items: center; gap: 8px;
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      gap: 8px;
     }
     .start-menu-banner img {
       width: 22px; height: 22px; border-radius: 3px; object-fit: cover;
     }
     .start-menu ul { list-style: none; margin: 0; padding: 0; }
     .start-menu li {
-      padding: 7px 10px; font-size: 12px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+      padding: 7px 10px; font-size: 12px; 
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      gap: 9px; cursor: pointer;
     }
     .start-menu li:hover { background: #5c4033; color: #fff; }
-    .start-menu a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 9px; width: 100%; }
+    .start-menu a { 
+      color: inherit; text-decoration: none; 
+      display: -webkit-flex;
+      display: flex; 
+      -webkit-align-items: center;
+      align-items: center; 
+      gap: 9px; width: 100%; 
+    }
     .menu-custom-icon {
       width: 19px;
       height: 19px;
       object-fit: contain;
+      -webkit-flex-shrink: 0;
       flex-shrink: 0;
       vertical-align: middle;
     }
@@ -506,12 +654,12 @@
           <span style="font-size:10px; color:#a2ffb3;">LIVE REC ●</span>
         </div>
         <div class="video-win-body">
-          <div class="video-viewport-box">
+          <div class="video-viewport-box" id="winterViewportBox">
             <div class="video-element-wrapper" id="winterVideoWrapper">
               <iframe id="iframe_barn_winter" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
               <iframe id="iframe_barn_pponyo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
               <iframe id="iframe_barn_minjeong" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-              <video id="winterVideoDirect" style="width:100%; height:100%; display:none;" autoplay playsinline></video>
+              <video id="winterVideoDirect" style="width:100%; height:100%; display:none;" autoplay playsinline webkit-playsinline></video>
               <div class="yt-pointer-guard"></div>
             </div>
             <!-- 連線中遮罩 (5.4s) -->
@@ -532,7 +680,7 @@
         </div>
         <div class="video-win-body">
           <div class="cam-hint" id="camHint">正在連線鏡頭...<br>若跳出詢問請點選「允許」</div>
-          <video id="userCamVideo" class="mirror-cam" autoplay playsinline muted></video>
+          <video id="userCamVideo" class="mirror-cam" autoplay playsinline webkit-playsinline muted></video>
         </div>
       </div>
     </div>
@@ -630,7 +778,7 @@
     </div>
   </div>
 
-  <!-- 開始選單：1. 返回視訊主頁 2. 前往 WINTER PLAYLIST 3. 回到原始 Desktop 網頁 -->
+  <!-- 開始選單 -->
   <div id="startMenu" class="start-menu" onclick="event.stopPropagation()">
     <div class="start-menu-banner">
       <img src="https://raw.githubusercontent.com/u11150003-arch/winter-wildwest/main/Pponyohat.png" alt="Pponyo">
@@ -694,6 +842,49 @@
   <script>
     const ADMIN_PASSWORD = "admin";
     let isAdmin = false;
+
+    // 同步視窗實際高度（相容舊版 iMac Safari 與 iOS Safari，取代不支援的 100dvh）
+    function syncAppHeight() {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      document.documentElement.style.setProperty('--app-height', vh + 'px');
+      fitAllVideoIframes();
+    }
+
+    // 方案 A 核心：依據視訊框容器實際寬高比，動態計算 iframe 16:9 滿版覆蓋尺寸（零黑邊、自動隨 iMac 視窗縮放）
+    function fitAllVideoIframes() {
+      const box = document.getElementById('winterViewportBox');
+      if (!box) return;
+      const bw = box.clientWidth;
+      const bh = box.clientHeight;
+      if (!bw || !bh) return;
+
+      const videoRatio = 16 / 9;
+      const boxRatio = bw / bh;
+      // 額外放大 1.16 倍以隱藏 YouTube 頂部標題列與底部控制列
+      const overscan = 1.16;
+
+      let targetW, targetH;
+      if (boxRatio > videoRatio) {
+        // iMac 超寬視窗：寬度吃滿，高度依 16:9 等比例撐大
+        targetW = bw * overscan;
+        targetH = (bw / videoRatio) * overscan;
+      } else {
+        // 直立或較窄視窗：高度吃滿，寬度依 16:9 等比例撐大
+        targetH = bh * overscan;
+        targetW = (bh * videoRatio) * overscan;
+      }
+
+      const iframes = document.querySelectorAll('#winterVideoWrapper iframe');
+      for (let i = 0; i < iframes.length; i++) {
+        iframes[i].style.width = Math.ceil(targetW) + 'px';
+        iframes[i].style.height = Math.ceil(targetH) + 'px';
+      }
+    }
+
+    window.addEventListener('resize', syncAppHeight);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(syncAppHeight, 120);
+    });
 
     const LOW_SAT_BARN_ICON = `<svg class="barn-icon-svg" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L1.5 7H3.2V14.5H12.8V7H14.5L8 1.5Z" fill="#b08d74" stroke="#4a2e1b" stroke-width="1.2" stroke-linejoin="round"/><rect x="6.2" y="9.2" width="3.6" height="5.3" fill="#3d2112"/><rect x="4" y="6" width="2.2" height="2.2" fill="#d8cbbd" stroke="#5a3d28" stroke-width="0.7"/><rect x="9.8" y="6" width="2.2" height="2.2" fill="#d8cbbd" stroke="#5a3d28" stroke-width="0.7"/></svg>`;
 
@@ -760,7 +951,7 @@
       ]
     };
 
-    const CONFIG_KEY = "winter_wildwest_v2026_hide_end_yt_v3";
+    const CONFIG_KEY = "winter_wildwest_v2026_hide_end_yt_v4";
     let saved = localStorage.getItem(CONFIG_KEY);
     let ranchConfig = saved ? JSON.parse(saved) : RANCH_MASTER_CONFIG;
     let barnsData = ranchConfig.barns;
@@ -1014,6 +1205,10 @@
       const container = document.getElementById('videoChatContainer');
       container.classList.add('active');
 
+      // 進入視訊畫面後立即依據當前螢幕尺寸計算滿版比例（連續兩幀確保 Safari 版面完成重排）
+      fitAllVideoIframes();
+      requestAnimationFrame(fitAllVideoIframes);
+
       document.getElementById('winterVideoTitle').innerText = `🤠 WINTER [${barn.name}]`;
       initUserWebcam();
     }
@@ -1025,10 +1220,12 @@
       const scaleVal = (adj.scale || 100) / 100;
       const transX = (adj.x - 50);
       const transY = (adj.y - 50);
-      wrapper.style.transform = `scale(${scaleVal}) translate(${transX}%, ${transY}%)`;
+      const tf = `scale(${scaleVal}) translate(${transX}%, ${transY}%)`;
+      wrapper.style.webkitTransform = tf;
+      wrapper.style.transform = tf;
     }
 
-    // 播放結束時觸發：自動拉起「通話結束」防護遮罩，防止露出 YouTube 相關影片與上傳者資訊
+    // 播放結束時觸發：自動拉起「通話結束」防護遮罩
     function onVideoEndReached() {
       const endShield = document.getElementById('callEndedShield');
       if (endShield) endShield.classList.add('active');
@@ -1052,13 +1249,12 @@
       activateAndPlayBarnVideo(barnsData[activeBarnIndex]);
     }
 
-    // 監聽 YouTube 播放器廣播事件（監聽狀態 0: YT.PlayerState.ENDED）
+    // 監聽 YouTube 播放器廣播事件（狀態 0: YT.PlayerState.ENDED）
     window.addEventListener('message', (event) => {
       try {
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         if (data && (data.event === 'infoDelivery' || data.info)) {
           const info = data.info;
-          // playerState: 0 表示影片播放結束
           if (info && info.playerState === 0) {
             onVideoEndReached();
           }
@@ -1102,8 +1298,8 @@
       if (ytId && activeIframe) {
         directVideo.pause(); directVideo.style.display = 'none';
         activeIframe.classList.add('active-video');
+        fitAllVideoIframes();
 
-        // 參數：啟用 JS API 狀態監聽，關閉推薦影片，啟用 playsinline
         let srcUrl = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&playsinline=1&controls=0&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
         if (startSec > 0) srcUrl += `&start=${startSec}`;
 
@@ -1139,6 +1335,7 @@
       } else if (driveId && activeIframe) {
         directVideo.pause(); directVideo.style.display = 'none';
         activeIframe.classList.add('active-video');
+        fitAllVideoIframes();
         activeIframe.src = `https://drive.google.com/file/d/${driveId}/preview`;
         if (shield) {
           shield._hideTimer = setTimeout(() => shield.classList.remove('active'), 5400);
@@ -1845,6 +2042,7 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         unlockSafariAudio();
+        syncAppHeight();
         const canvas = document.getElementById('ranchCanvas');
         if (canvas) {
           const wrap = document.getElementById('ranchCanvasWrap');
@@ -1858,9 +2056,11 @@
 
     window.addEventListener("pageshow", () => {
       unlockSafariAudio();
+      syncAppHeight();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      syncAppHeight();
       setupDynamicFavicon();
       renderSelectorChips();
       preloadAllBarnIframes();
